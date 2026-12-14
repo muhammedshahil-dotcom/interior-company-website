@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { API_BASE } from "../config/api";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./AuthContextBase";
 
 const STORAGE_KEY = "elora_auth";
 
@@ -23,15 +22,15 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const persist = (payload) => {
+  const persist = useCallback((payload) => {
     if (payload?.token) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } else {
       localStorage.removeItem(STORAGE_KEY);
     }
-  };
+  }, []);
 
-  const login = async (credentials) => {
+  const login = useCallback(async (credentials) => {
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/auth/login`, {
@@ -48,9 +47,9 @@ export function AuthProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [persist]);
 
-  const register = async (details) => {
+  const register = useCallback(async (details) => {
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/auth/register`, {
@@ -67,15 +66,15 @@ export function AuthProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [persist]);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null);
     setToken(null);
     persist(null);
-  };
+  }, [persist]);
 
-  const authFetch = async (url, options = {}) => {
+  const authFetch = useCallback(async (url, options = {}) => {
     const headers = {
       ...(options.headers || {}),
       Authorization: token ? `Bearer ${token}` : undefined,
@@ -85,7 +84,7 @@ export function AuthProvider({ children }) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.message || "Request failed");
     return data;
-  };
+  }, [token]);
 
   const value = useMemo(
     () => ({
@@ -98,13 +97,8 @@ export function AuthProvider({ children }) {
       logout,
       authFetch,
     }),
-    [user, token, loading]
+    [user, token, loading, login, register, logout, authFetch]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
-export const useAuth = () => useContext(AuthContext);
-
-export default AuthContext;
-

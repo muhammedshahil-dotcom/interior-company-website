@@ -5,6 +5,15 @@ import nodemailer from "nodemailer";
 
 const router = express.Router();
 
+const escapeHtml = (value = "") =>
+  String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+
 router.post("/", authRequired, async (req, res) => {
   const { name, email, phone, projectType, message } = req.body;
   if (!name || !email || !message) {
@@ -16,9 +25,10 @@ router.post("/", authRequired, async (req, res) => {
     const entry = await Contact.create({ name, email, phone, projectType, message });
 
     const { EMAIL_USER, EMAIL_PASS } = process.env;
+    const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "contact.elorainteriors@gmail.com";
     if (!EMAIL_USER || !EMAIL_PASS) {
       console.error("Missing EMAIL_USER or EMAIL_PASS");
-      return res.status(201).json({
+      return res.status(503).json({
         message: "Inquiry received but email not configured",
         id: entry._id,
         emailStatus: "not_configured",
@@ -37,15 +47,16 @@ router.post("/", authRequired, async (req, res) => {
 
     const companyMail = {
       from: `"Elora Interiors" <${EMAIL_USER}>`,
-      to: ["contact.elorainteriors@gmail.com", "contact@elorainteriors.in"],
+      to: CONTACT_EMAIL,
+      replyTo: email,
       subject: "New Contact Form Submission",
       html: `
         <h2>New Inquiry</h2>
-        <p><b>Name:</b> ${name}</p>
-        <p><b>Email:</b> ${email}</p>
-        <p><b>Phone:</b> ${phone || "Not provided"}</p>
-        <p><b>Project Type:</b> ${projectType || "Not provided"}</p>
-        <p><b>Message:</b> ${message}</p>
+        <p><b>Name:</b> ${escapeHtml(name)}</p>
+        <p><b>Email:</b> ${escapeHtml(email)}</p>
+        <p><b>Phone:</b> ${escapeHtml(phone || "Not provided")}</p>
+        <p><b>Project Type:</b> ${escapeHtml(projectType || "Not provided")}</p>
+        <p><b>Message:</b> ${escapeHtml(message).replace(/\n/g, "<br>")}</p>
       `,
     };
 
@@ -55,7 +66,7 @@ router.post("/", authRequired, async (req, res) => {
       subject: "We received your message",
       html: `
         <h2>Thanks for contacting Elora Interiors</h2>
-        <p>Hi ${name},</p>
+        <p>Hi ${escapeHtml(name)},</p>
         <p>We have received your message and our team will contact you within 24 hours.</p>
         <p>Regards,<br/>Elora Interiors</p>
       `,
@@ -63,20 +74,15 @@ router.post("/", authRequired, async (req, res) => {
 
     console.log("Sending email via Zoho SMTP...");
 
-    setImmediate(async () => {
-      try {
-        await transporter.sendMail(companyMail);
-        await transporter.sendMail(replyMail);
-        console.log("Emails sent successfully");
-      } catch (err) {
-        console.error("Email failed:", err);
-      }
+    await transporter.sendMail(companyMail);
+    transporter.sendMail(replyMail).catch((err) => {
+      console.error("Customer confirmation email failed:", err);
     });
 
     return res.status(200).json({
-      message: "Message sent successfully",
+      message: "Your message was delivered to Elora Interiors",
       id: entry._id,
-      emailStatus: "queued",
+      emailStatus: "sent",
     });
   } catch (error) {
     console.error("Contact submission failed", error);

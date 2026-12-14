@@ -1,35 +1,43 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { HiOutlineMenuAlt3, HiX } from "react-icons/hi";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const links = [
   { label: "Home", href: "/" },
   { label: "Categories", href: "/#categories" },
-  { label: "Projects", href: "/projects" },
-  { label: "Reviews", href: "/#reviews" },
-  { label: "Careers", href: "/#careers" },
+  { label: "Projects", href: "/#projects" },
   { label: "Contact", href: "/#contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ onOpenAuth }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    // Track scroll to toggle background/blur for readability
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 12);
+        frame = 0;
+      });
+    };
     onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   const navStyles =
     scrolled || menuOpen
-      ? "bg-white/95 shadow-lg backdrop-blur-xl border-b border-gray-100"
-      : "bg-white border-b border-gray-100";
+      ? "bg-[#f7f5ef]/95 shadow-md backdrop-blur-xl border-b border-[#e8e3d8]"
+      : "bg-[#f7f5ef] border-b border-[#e8e3d8]";
 
   // Scrolls to in-page sections when hash links are clicked; falls back to navigation for other routes.
   const handleAnchor = (href) => {
@@ -37,7 +45,7 @@ export default function Navbar() {
     if (href.includes("#")) {
       const id = href.split("#")[1];
       if (location.pathname !== "/") {
-        window.location.href = href;
+        navigate(href);
       } else {
         const el = document.getElementById(id);
         if (el) {
@@ -59,14 +67,14 @@ export default function Navbar() {
             <img
               src="/assets/logo.jpg"
               alt="Elora Interiors logo"
-              loading="lazy"
+              loading="eager"
               className="h-11 w-auto rounded-full object-cover"
             />
             <div className="leading-tight">
-              <p className="text-[15px] sm:text-lg font-bold uppercase tracking-[0.28em] text-black">
+              <p className="text-[15px] sm:text-lg font-bold uppercase tracking-[0.28em] text-[#282820]">
                 Elora
               </p>
-              <p className="text-xs sm:text-sm font-semibold text-gray-900">Interiors</p>
+              <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#777263]">Interiors</p>
             </div>
           </Link>
 
@@ -76,7 +84,7 @@ export default function Navbar() {
                 key={link.href}
                 to={link.href}
                 onClick={() => handleAnchor(link.href)}
-                className="text-sm font-medium text-gray-700 transition hover:text-blue-500"
+                className="text-sm font-medium text-gray-700 transition hover:text-[#92774f]"
               >
                 {link.label}
               </Link>
@@ -86,20 +94,20 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-3">
             {!isAuthenticated ? (
               <>
-                <Link
-                  to="/login"
-                  className="text-sm font-medium text-gray-700 hover:text-blue-500 transition"
-                  onClick={() => setMenuOpen(false)}
+                <button
+                  type="button"
+                  className="text-sm font-medium text-gray-700 hover:text-[#92774f] transition"
+                  onClick={() => { setMenuOpen(false); onOpenAuth("login"); }}
                 >
                   Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-100 transition hover:-translate-y-0.5 hover:bg-blue-500"
-                  onClick={() => setMenuOpen(false)}
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#ff6845] px-4 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#ed4f2b]"
+                  onClick={() => { setMenuOpen(false); onOpenAuth("register"); }}
                 >
                   Join
-                </Link>
+                </button>
               </>
             ) : (
               <>
@@ -109,7 +117,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={logout}
-                  className="rounded-full border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-blue-400 hover:text-blue-500"
+                  className="rounded-full border border-[#ded9cd] px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-[#92774f] hover:text-[#65563c]"
                 >
                   Logout
                 </button>
@@ -119,7 +127,7 @@ export default function Navbar() {
 
           <button
             aria-label="Toggle navigation"
-            className="lg:hidden text-gray-800 hover:text-blue-500 transition"
+            className="lg:hidden text-gray-800 hover:text-[#92774f] transition"
             onClick={() => setMenuOpen((prev) => !prev)}
           >
             {menuOpen ? <HiX className="h-7 w-7" /> : <HiOutlineMenuAlt3 className="h-7 w-7" />}
@@ -142,20 +150,20 @@ export default function Navbar() {
             ))}
             {!isAuthenticated ? (
               <div className="grid grid-cols-2 gap-3 pt-1">
-                <Link
-                  to="/login"
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-lg border border-gray-200 px-3 py-3 text-sm font-semibold text-center text-gray-800 transition hover:border-blue-400 hover:text-blue-500"
+                <button
+                  type="button"
+                  onClick={() => { setMenuOpen(false); onOpenAuth("login"); }}
+                  className="rounded-lg border border-[#ded9cd] px-3 py-3 text-sm font-semibold text-center text-gray-800 transition hover:border-[#92774f] hover:text-[#65563c]"
                 >
                   Login
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMenuOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-3 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-blue-500"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setMenuOpen(false); onOpenAuth("register"); }}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#292a22] px-3 py-3 text-sm font-semibold text-white transition hover:bg-[#706044]"
                 >
                   Join
-                </Link>
+                </button>
               </div>
             ) : (
               <button
@@ -164,7 +172,7 @@ export default function Navbar() {
                   logout();
                   setMenuOpen(false);
                 }}
-                className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-3 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-blue-500"
+                className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#292a22] px-3 py-3 text-sm font-semibold text-white transition hover:bg-[#706044]"
               >
                 Logout
               </button>

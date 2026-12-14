@@ -1,17 +1,15 @@
 import Hero from "../components/Hero";
 import Categories from "../components/Categories";
+import ProjectsSection from "../components/ProjectsSection";
 import ContactSection from "../components/ContactSection";
-import Reviews from "../components/Reviews";
-import Careers from "../components/Careers";
 
-export default function Home() {
+export default function Home({ onOpenAuth }) {
   return (
-    <main className="w-full bg-gray-50 text-gray-800">
+    <main className="w-full bg-[#f7f5ef] text-[#282820]">
       <Hero />
       <Categories />
-      <Reviews />
-      <Careers />
-      <ContactSection />
+      <ProjectsSection />
+      <ContactSection onOpenAuth={onOpenAuth} />
     </main>
   );
 }

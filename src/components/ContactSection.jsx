@@ -2,7 +2,7 @@ import { useState } from "react";
 import { HiOutlinePhone, HiOutlineMail, HiOutlineArrowRight } from "react-icons/hi";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { API_BASE } from "../config/api";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const contactInfo = [
   {
@@ -26,12 +26,12 @@ const contactInfo = [
   {
     icon: FaInstagram,
     label: "Instagram",
-    value: "@elora_interiors__",
-    href: "https://www.instagram.com/elora_interiors__",
+    value: "@elora.interiors_",
+    href: "https://www.instagram.com/elora.interiors_/",
   },
 ];
 
-export default function ContactSection() {
+export default function ContactSection({ onOpenAuth }) {
   const { isAuthenticated, authFetch } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
@@ -46,7 +46,7 @@ export default function ContactSection() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isAuthenticated) {
-      setStatus({ type: "error", message: "Please log in to send a message." });
+      onOpenAuth("login");
       return;
     }
     setSubmitting(true);
@@ -58,7 +58,7 @@ export default function ContactSection() {
       });
       setStatus({
         type: "success",
-        message: "Message sent successfully. We will contact you soon.",
+        message: "Your message has been sent to Elora Interiors. We will contact you soon.",
       });
       setFormData({ name: "", email: "", phone: "", projectType: "", message: "" });
     } catch (err) {
@@ -69,17 +69,17 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative w-full overflow-hidden bg-gray-900 py-16 sm:py-20 text-white">
-      <div className="absolute inset-0 bg-gradient-to-r from-gray-900 via-gray-900 to-gray-800" />
-      <div className="absolute -left-20 top-10 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+    <section id="contact" className="relative w-full overflow-hidden bg-[#24251e] py-16 sm:py-20 text-white">
+      <div className="absolute inset-0 bg-gradient-to-r from-[#24251e] via-[#24251e] to-[#303127]" />
+      <div className="absolute -left-20 top-10 h-64 w-64 rounded-full bg-[#ff6845]/20 blur-3xl" />
       <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:px-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div data-aos="fade-right" className="space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-blue-200">
+          <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#d7f36a]">
             Let's talk about your space
           </p>
-          <h2 className="text-3xl font-semibold leading-tight sm:text-4xl">Tell us about your project</h2>
+          <h2 className="max-w-lg text-4xl font-black leading-[0.98] tracking-tight sm:text-5xl">LET'S MAKE SOMETHING <span className="text-[#ff6845]">FEEL LIKE YOU.</span></h2>
           <p className="text-base text-gray-200/80">
-            Share a few details and we’ll schedule a consultation to understand your goals, budget, and timeline.
+            Share a few details and we'll schedule a consultation to understand your goals, budget, and timeline.
           </p>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -94,7 +94,7 @@ export default function ContactSection() {
                   placeholder="Enter your full name"
                   value={formData.name}
                   onChange={(e) => setFormData((f) => ({ ...f, name: e.target.value }))}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-blue-400 focus:outline-none"
+                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-[#c6aa79] focus:outline-none"
                 />
               </label>
               <label className="flex flex-col gap-2 text-sm" htmlFor="contact-email">
@@ -107,7 +107,7 @@ export default function ContactSection() {
                   placeholder="Enter your email address"
                   value={formData.email}
                   onChange={(e) => setFormData((f) => ({ ...f, email: e.target.value }))}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-blue-400 focus:outline-none"
+                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-[#c6aa79] focus:outline-none"
                 />
               </label>
               <label className="flex flex-col gap-2 text-sm" htmlFor="contact-phone">
@@ -119,7 +119,7 @@ export default function ContactSection() {
                   placeholder="Enter your phone number"
                   value={formData.phone}
                   onChange={(e) => setFormData((f) => ({ ...f, phone: e.target.value }))}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-blue-400 focus:outline-none"
+                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-[#c6aa79] focus:outline-none"
                 />
               </label>
             </div>
@@ -132,7 +132,7 @@ export default function ContactSection() {
                 placeholder="Select project type (Bedroom, Kitchen, Living Room, Bridal Room)"
                 value={formData.projectType}
                 onChange={(e) => setFormData((f) => ({ ...f, projectType: e.target.value }))}
-                className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-blue-400 focus:outline-none"
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-[#c6aa79] focus:outline-none"
               />
             </label>
             <label className="flex flex-col gap-2 text-sm" htmlFor="contact-message">
@@ -145,7 +145,7 @@ export default function ContactSection() {
                 placeholder="Tell us about your project requirements"
                 value={formData.message}
                 onChange={(e) => setFormData((f) => ({ ...f, message: e.target.value }))}
-                className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-blue-400 focus:outline-none"
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-gray-400 focus:border-[#c6aa79] focus:outline-none"
               />
             </label>
             {status.message && (
@@ -155,8 +155,14 @@ export default function ContactSection() {
             )}
             <button
               type="submit"
-              disabled={submitting || !isAuthenticated}
-              className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-200/30 transition hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+              disabled={submitting}
+              onClick={(event) => {
+                if (!isAuthenticated) {
+                  event.preventDefault();
+                  onOpenAuth("login");
+                }
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-[#d7f36a] px-6 py-3 text-sm font-extrabold text-[#202119] transition hover:-translate-y-1 hover:bg-[#e6ff8c] disabled:cursor-not-allowed disabled:opacity-70"
             >
               {submitting ? "Sending..." : isAuthenticated ? "Send message" : "Login to send"}
               <HiOutlineArrowRight className="h-4 w-4" />
@@ -166,10 +172,10 @@ export default function ContactSection() {
 
         <div
           data-aos="fade-left"
-          className="flex flex-col gap-6 sm:gap-7 rounded-3xl border border-white/10 bg-white/5 p-5 sm:p-6 backdrop-blur"
+          className="flex flex-col gap-6 sm:gap-7 rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-6"
         >
           <div className="space-y-5 sm:space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-blue-200">Direct contact</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#ff9278]">Direct contact</p>
             <div className="grid gap-4">
               {contactInfo.map(({ icon: Icon, label, value, href }) => (
                 <a
@@ -177,9 +183,9 @@ export default function ContactSection() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-3 rounded-2xl border border-white/5 bg-white/5 px-4 py-3 transition hover:-translate-y-0.5 hover:border-blue-400 hover:bg-white/10"
+                  className="flex items-center gap-3 rounded-2xl border border-white/5 bg-white/5 px-4 py-3 transition hover:-translate-y-0.5 hover:border-[#c6aa79] hover:bg-white/10"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-200">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d4b98b]/10 text-[#dfc69d]">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
@@ -191,7 +197,7 @@ export default function ContactSection() {
             </div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-gray-100">
-            <p className="font-semibold text-white">Elora Interiors • Interior Design Studio</p>
+            <p className="font-semibold text-white">Elora Interiors | Interior Design Studio</p>
             <p className="mt-1 text-gray-200/80">
               Elora Interiors creates modern and elegant living spaces through remote consultations and personalized on-site design services.
             </p>
